@@ -1,0 +1,310 @@
+/**
+ * 25 个业态的独立品牌系统
+ * 每个业态都是一套可自营、可加盟、可随门店轮换而替换的门店品牌。
+ * 字段：name 品牌名 / en 英文名 / slogan 口号 / positioning 定位 / mark 图标 /
+ *       colors 专属配色 / logo 标志释义 / sign 门头与空间 / products 核心产品 /
+ *       price 价格带 / assets 视觉物料 / points 加盟卖点
+ */
+
+module.exports = {
+  'community-mini-mart': {
+    name: '邻家小铺', en: 'LINJIA MART', mark: 'store',
+    slogan: '门口的小铺，刚好的便利',
+    positioning: '社区微便利 + 麻将室夜间补给站',
+    colors: [{ name: '暖橘', hex: '#D98032' }, { name: '松绿', hex: '#2F5D50' }, { name: '米白', hex: '#FFF8EC' }],
+    logo: '七米宽门面化作一道敞开的店门，门内三点分别代表烟、饮、食三类高频货品，寓意"进门就拿到"。',
+    sign: '通透玻璃门头 + 暖橘发光字，门口冰柜与促销堆头统一价签条，夜间灯箱常亮。',
+    products: '香烟、槟榔、功能饮料、矿泉水、泡面、卤蛋、扑克牌、充电线、充电宝。',
+    price: '2—20 元主力价格带，高频低客单。',
+    assets: ['门头灯箱', '冰柜贴', '价签条', '购物袋', '会员卡'],
+    points: ['高频刚需、回本快', '与麻将室互补，自带夜间客流', '货品精简、SOP 易复制']
+  },
+  'mahjong-supply': {
+    name: '雀友补给站', en: 'QUEYOU SUPPLY', mark: 'store',
+    slogan: '牌桌旁的深夜补给',
+    positioning: '依附 24 小时麻将室的夜间补给品牌',
+    colors: [{ name: '雀红', hex: '#C8473D' }, { name: '墨蓝', hex: '#1E3348' }, { name: '米白', hex: '#FFF7EC' }],
+    logo: '麻将"中"字与饮料杯剪影叠合，寓意牌桌边随叫随到的补给。',
+    sign: '红底白字高亮灯箱，配"凭牌立减"桌贴与配送小筐，夜间辨识度强。',
+    products: '饮料、烟、槟榔、零食、扑克、充电宝、醒酒解困小商品。',
+    price: '3—25 元，夜间冲动消费溢价。',
+    assets: ['灯箱', '配送小筐', '桌贴', '会员码', '价格牌'],
+    points: ['零获客成本，依附稳定客流', '夜间高毛利', '配送分成模式易复制']
+  },
+  'hot-braised-takeout': {
+    name: '卤香集', en: 'LUXIANGJI', mark: 'food',
+    slogan: '一口卤香，下班即达',
+    positioning: '中央厨房配送的社区热卤外带窗口',
+    colors: [{ name: '卤红', hex: '#B8412E' }, { name: '焦糖', hex: '#E8A33C' }, { name: '暖白', hex: '#FFF6E8' }],
+    logo: '卤锅升腾热气抽象为三条弧线，下方鸭脖剪影，传达"现卤现卖"。',
+    sign: '明档玻璃展示 + 保温卤锅，琥珀色价目板，下午四点亮灯出摊。',
+    products: '鸭脖、鸭翅、鸡爪、藕片、豆干、海带丝。',
+    price: '8—30 元，素菜引流、荤菜盈利。',
+    assets: ['保温柜贴', '价目板', '打包盒', '手提袋', '会员卡'],
+    points: ['中央厨房配送，无需大厨', '素菜成本低、毛利高', '晚高峰 + 麻将室双波峰']
+  },
+  'snack-fry-takeout': {
+    name: '炸乐档', en: 'ZHALE DANG', mark: 'food',
+    slogan: '现炸现吃，快乐加串',
+    positioning: '轻油烟、强外带的夜间小吃档',
+    colors: [{ name: '炸金', hex: '#E0932F' }, { name: '炭黑', hex: '#2B2622' }, { name: '暖白', hex: '#FFF7EA' }],
+    logo: '竹签串起食物与闪电符号，表达"快出餐、热乎吃"。',
+    sign: '炸串展示柜 + 烤肠机，黑金撞色灯箱，明码标价一目了然。',
+    products: '烤肠、炸鸡柳、关东煮、炸年糕、卤味凉菜。',
+    price: '3—20 元，小额高频。',
+    assets: ['灯箱', '展示柜贴', '纸袋', '价签', '工服'],
+    points: ['设备占地小、投入可控', '夜间客流保障', '品类随季节灵活切换']
+  },
+  'groupbuy-pickup': {
+    name: '邻里提货铺', en: 'LINLI PICK', mark: 'store',
+    slogan: '取菜顺手，带点零食回家',
+    positioning: '社区团购自提 + 零食折扣复合点',
+    colors: [{ name: '鲜绿', hex: '#3E9A6A' }, { name: '橙', hex: '#E8913C' }, { name: '米白', hex: '#F8F8F0' }],
+    logo: '购物袋与对勾组合，象征"取货快、顺手买"。',
+    sign: '平台二维码墙 + 浅货架，门口留 1.5 米取货区，绿橙撞色。',
+    products: '团购自提、饮料、零食、日用品。',
+    price: '团购佣金 + 2—15 元顺带零售。',
+    assets: ['取货区地贴', '平台码牌', '货架标签', '购物袋'],
+    points: ['平台佣金稳定', '顺带消费拉高客单', '不需要后仓、浅进深够用']
+  },
+  'breakfast-takeout': {
+    name: '早点铺子', en: 'ZAODIAN', mark: 'food',
+    slogan: '武汉的早晨，从这一口开始',
+    positioning: '本地高频早餐外带窗口',
+    colors: [{ name: '晨橙', hex: '#E9962E' }, { name: '豆沙', hex: '#8A5A3B' }, { name: '米白', hex: '#FFF9EE' }],
+    logo: '蒸笼升腾热气与热干面碗结合，突出"现蒸现卖"。',
+    sign: '外带窗口 + 蒸笼保温柜，晨橙色招牌，清晨提前亮灯。',
+    products: '包子、馒头、煎饼、热干面、豆浆。',
+    price: '2—12 元，极高频低客单。',
+    assets: ['窗口招牌', '蒸笼贴', '纸袋', '价目板', '会员卡'],
+    points: ['早餐刚需、复购极高', '外带不需座位', '供应链可集中配送']
+  },
+  'nail-lash-skin': {
+    name: '指间颜', en: 'ZHIJIANYAN', mark: 'beauty',
+    slogan: '窗边做美甲，路人看见的活广告',
+    positioning: '美甲美睫 + 穿戴甲零售 + 单床皮肤管理',
+    colors: [{ name: '胭脂', hex: '#C2647E' }, { name: '香槟', hex: '#E8C9A8' }, { name: '米白', hex: '#FDF7F2' }],
+    logo: '纤长指尖与花形光点结合，强调"指尖上的颜值"。',
+    sign: '靠窗长条操作台 + 穿戴甲展示墙，顾客面朝窗外，胭脂粉主调。',
+    products: '美甲、美睫、穿戴甲零售、单床皮肤管理。',
+    price: '美甲 58—168 元，穿戴甲 19—59 元。',
+    assets: ['窗贴', '展示墙', '色卡', '包装盒', '预约卡'],
+    points: ['展示面即广告，获客成本低', '零售化降低空距依赖', '预约制提高平效']
+  },
+  'quick-haircut': {
+    name: '快剪先生', en: 'MR QUICKCUT', mark: 'beauty',
+    slogan: '十五分钟，清爽出门',
+    positioning: '不洗不烫的社区快剪 + 儿童理发',
+    colors: [{ name: '深蓝', hex: '#223A52' }, { name: '银灰', hex: '#A9B4BE' }, { name: '米白', hex: '#F7F8F6' }],
+    logo: '剪刀与时钟结合，传达"快、准、清爽"。',
+    sign: '三个理发位沿七米门面排开，门口醒目价格牌，蓝灰简洁风。',
+    products: '成人快剪、儿童理发、剪刘海。',
+    price: '成人 15—25 元，儿童 20—30 元。',
+    assets: ['价格牌', '理发围布', '镜贴', '工服', '会员卡'],
+    points: ['翻台快、几乎无库存', '男士老人小孩高频刚需', '技术可标准化培训']
+  },
+  'drink-takeout': {
+    name: '一杯鲜', en: 'YIBEI XIAN', mark: 'drink',
+    slogan: '麻将室凭牌，立减两元',
+    positioning: '现制饮品外带窗口，主打几款爆品',
+    colors: [{ name: '鲜橙', hex: '#E8853C' }, { name: '青柠', hex: '#7FA650' }, { name: '米白', hex: '#FFF8EF' }],
+    logo: '杯子与柠檬片组合，突出"现制鲜做"。',
+    sign: '2—3 米外带窗口 + 操作台，门口小黑板写"凭牌立减"。',
+    products: '柠檬茶、奶茶、美式/拿铁、果茶。',
+    price: '8—18 元，凭牌减 2 元。',
+    assets: ['窗口招牌', '杯贴', '小黑板', '菜单板', '会员码'],
+    points: ['出杯快、毛利高', '夜间与麻将室联动', '爆品策略易复制']
+  },
+  'flower-plant': {
+    name: '花间小站', en: 'HUAJIAN', mark: 'flower',
+    slogan: '九块九，把花带回家',
+    positioning: '鲜切花束 + 小型绿植 + 节日花盒',
+    colors: [{ name: '花粉', hex: '#B5657A' }, { name: '叶绿', hex: '#5E8A62' }, { name: '米白', hex: '#FDF7F3' }],
+    logo: '阶梯花架与一朵花结合，象征"宽门面里的花墙"。',
+    sign: '阶梯式花架 + 桶装鲜花 + 绿植墙，门口 9.9 元引流花束堆头。',
+    products: '鲜切花束、小型绿植、节日花盒、9.9 元引流花。',
+    price: '9.9—99 元，节日溢价高。',
+    assets: ['花架招牌', '价格牌', '包装纸', '贺卡', '会员卡'],
+    points: ['宽门面展示效果好', '单洞花市拿货方便', '节日节点爆发强']
+  },
+  'fruit-cut': {
+    name: '果切日记', en: 'GUOQIE DIARY', mark: 'food',
+    slogan: '现切现捞，夏天更甜',
+    positioning: '水果切盒 + 果捞 + 冰粉外带',
+    colors: [{ name: '果橙', hex: '#F09A3E' }, { name: '莓红', hex: '#D9534F' }, { name: '米白', hex: '#FFF8EF' }],
+    logo: '切开的果片与冰晶结合，突出"鲜切冰爽"。',
+    sign: '水果展示台 + 门口堆头 + 冷藏柜，橙红撞色吸引目光。',
+    products: '水果切盒、果捞、冰粉、酸梅汤。',
+    price: '8—25 元，夏季毛利高。',
+    assets: ['展示台贴', '价签', '打包盒', '手提袋', '会员码'],
+    points: ['展示面宽即货架', '切盒溢价显著', '夏季冰品利润高']
+  },
+  'repair-convenience': {
+    name: '巧手便民', en: 'QIAOSHOU', mark: 'service',
+    slogan: '修修补补，街坊的事',
+    positioning: '修鞋改衣配钥匙 + 快递代收便民点',
+    colors: [{ name: '工装蓝', hex: '#2E5A73' }, { name: '锈橙', hex: '#C97B3C' }, { name: '米白', hex: '#F7F6F1' }],
+    logo: '针线、钥匙与鞋底组合，传达"什么都能修"。',
+    sign: '不做精装修，工具墙 + 门口醒目灯箱"修鞋改衣配钥匙"。',
+    products: '修鞋、修伞、改衣、配钥匙、快递代收。',
+    price: '修鞋补伞 5—15 元，改裤脚 10—20 元。',
+    assets: ['灯箱', '工具墙', '价目表', '取件码牌', '工服'],
+    points: ['竞争小、真需求', '快递引流、修补赚钱', '轻资产长期经营']
+  },
+  'express-service': {
+    name: '邻里驿站', en: 'LINLI STATION', mark: 'service',
+    slogan: '取个快递，顺手修个东西',
+    positioning: '快递代收 + 社区便民服务台',
+    colors: [{ name: '驿站绿', hex: '#2E7D74' }, { name: '暖橙', hex: '#E89B3C' }, { name: '米白', hex: '#F6F8F5' }],
+    logo: '包裹与工具结合，寓意"取件 + 便民"双功能。',
+    sign: '靠墙浅快递货架 + 取件通道 + 便民桌，绿橙导视清晰。',
+    products: '快递代收、配钥匙、修鞋、改衣、手机贴膜。',
+    price: '代收引流，便民服务 5—30 元。',
+    assets: ['取件区地贴', '价目表', '工服', '导视牌', '会员码'],
+    points: ['快递带来稳定人流', '便民服务竞争小', '可与几乎任何业态叠加']
+  },
+  'phone-repair': {
+    name: '机修客', en: 'JIXIUKE', mark: 'tech',
+    slogan: '贴膜换屏，立等可取',
+    positioning: '手机维修 + 配件 + 贴膜 + 二手回收',
+    colors: [{ name: '科技蓝', hex: '#2C6E8F' }, { name: '活力橙', hex: '#E88B36' }, { name: '米白', hex: '#F5F8FA' }],
+    logo: '手机轮廓与扳手结合，强调"专业快修"。',
+    sign: '整面配件展示墙 + 中间维修台 + 里面回收估价区，蓝橙科技风。',
+    products: '贴膜、换屏、换电池、壳膜线充、二手回收。',
+    price: '贴膜 20—50 元，换屏按机型报价。',
+    assets: ['配件墙', '维修台牌', '价目表', '工服', '回收登记单'],
+    points: ['维修高毛利 + 配件零售 + 回收差价', '工作台占地小', '展示面宽是优势']
+  },
+  'laundry-dropoff': {
+    name: '洁净代收', en: 'JIEJING', mark: 'service',
+    slogan: '洗衣洗鞋，门口交给我',
+    positioning: '干洗代收 + 洗衣洗鞋前台（后台外包）',
+    colors: [{ name: '净水蓝', hex: '#3E86A8' }, { name: '云白', hex: '#EAF2F6' }, { name: '米白', hex: '#F8FAFB' }],
+    logo: '衣架与水滴结合，传达"洗净如新"。',
+    sign: '洗护样品展示柜 + 收银台 + 衣物存放架，清爽蓝白调。',
+    products: '衣物送洗、洗鞋、被褥护理、代收代送。',
+    price: '按件收费，与洗衣厂分成。',
+    assets: ['展示柜贴', '取衣牌', '价目表', '衣物袋', '台账本'],
+    points: ['轻资产、不购设备', '需求四季稳定', '换季高峰明显']
+  },
+  'print-photo': {
+    name: '快印小站', en: 'KUAIYIN', mark: 'tech',
+    slogan: '打印复印证件照，一站搞定',
+    positioning: '社区打印复印 + 证件照 + 图文快印',
+    colors: [{ name: '印刷蓝', hex: '#2F5D8A' }, { name: '纸白', hex: '#F1F5F8' }, { name: '强调红', hex: '#C8453D' }],
+    logo: '纸张与相机结合，寓意"打印 + 拍照"双服务。',
+    sign: '打印设备靠墙 + 证件照背景布，宽门面醒目招牌。',
+    products: '打印复印、证件照、简历、照片冲印、图文装订。',
+    price: '打印 0.5—2 元/页，证件照 20—50 元。',
+    assets: ['门头招牌', '价目板', '样张展示', '证件照框', '会员卡'],
+    points: ['刚需稳定、开学与年底高峰', '设备投入可控', '可与快递代收叠加']
+  },
+  'hardware-repair': {
+    name: '家门修', en: 'JIAMENXIU', mark: 'service',
+    slogan: '家里的活，门口就能找人',
+    positioning: '小五金零售 + 水电维修接单点',
+    colors: [{ name: '工具黄', hex: '#D9A227' }, { name: '铁灰', hex: '#4A545C' }, { name: '米白', hex: '#F7F6F1' }],
+    logo: '灯泡、扳手与水龙头组合，传达"家里坏了都能修"。',
+    sign: '五金展示墙 + 接单桌，黄灰工业风，明码标价。',
+    products: '灯泡开关插座、水管接头、锁具工具、水电维修接单。',
+    price: '小件 5—30 元，维修按单报价。',
+    assets: ['五金墙', '价目表', '接单牌', '工服', '回访卡'],
+    points: ['维修抽成高毛利', '老居民区真需求', '师傅合作模式轻']
+  },
+  'secondhand-consignment': {
+    name: '闲置集', en: 'XIANZHIJI', mark: 'store',
+    slogan: '你的闲置，别人的心头好',
+    positioning: '二手物品寄卖 + 闲置回收小站',
+    colors: [{ name: '复古绿', hex: '#6E8B6A' }, { name: '牛皮棕', hex: '#A9825C' }, { name: '米白', hex: '#F7F4ED' }],
+    logo: '循环箭头与物品剪影结合，强调"闲置流转"。',
+    sign: '展示货架 + 登记桌，复古绿与牛皮纸风，标签统一。',
+    products: '二手小家电、书籍、玩具、清洗后衣物寄卖回收。',
+    price: '佣金抽成或差价，单价低周转慢。',
+    assets: ['货架标签', '寄卖登记单', '价格牌', '购物袋', '会员码'],
+    points: ['断舍离需求真实', '轻库存', '可与咖啡文具组合']
+  },
+  'curtain-textile': {
+    name: '帘间美', en: 'LIANJIANMEI', mark: 'home',
+    slogan: '一面小样，量出整个家',
+    positioning: '窗帘家纺墙布小样展示 + 量尺下单',
+    colors: [{ name: '雅棕', hex: '#8A7B5C' }, { name: '米杏', hex: '#E8DCC8' }, { name: '米白', hex: '#FBF8F2' }],
+    logo: '垂坠窗帘与量尺结合，突出"展示 + 量尺"核心。',
+    sign: '整面小样展示墙 + 量尺桌 + 样品册，温柔家居调性。',
+    products: '窗帘、墙布、家纺小样展示，量尺下单安装。',
+    price: '按米/套报价，客单较高。',
+    assets: ['小样墙', '样品册', '价目册', '量尺单', '安装联系卡'],
+    points: ['展示面宽是核心优势', '不需要大仓库', '高客单、供货商代发']
+  },
+  'health-kiosk': {
+    name: '康年小屋', en: 'KANGNIAN', mark: 'health',
+    slogan: '免费测一测，健康心里有数',
+    positioning: '血压血糖检测 + 理疗体验 + 保健品零售',
+    colors: [{ name: '健康绿', hex: '#4E9A72' }, { name: '暖橙', hex: '#E89B3C' }, { name: '米白', hex: '#F6FAF6' }],
+    logo: '血压计与心形结合，传达"检测 + 关爱"。',
+    sign: '保健品展示柜 + 理疗床/按摩椅 + 检测区，绿白健康调。',
+    products: '免费测血压血糖、按摩体验、保健品零售。',
+    price: '检测免费引流，保健品按单销售。',
+    assets: ['检测区牌', '健康档案', '价目板', '宣传册', '会员卡'],
+    points: ['中老年客群稳定', '免费检测建立信任', '冬季养生高峰']
+  },
+  'pet-supplies': {
+    name: '爪印铺', en: 'ZHAYIN', mark: 'pet',
+    slogan: '毛孩子的东西，这里都有',
+    positioning: '宠物用品 + 手工零食零售（不做洗护）',
+    colors: [{ name: '宠紫', hex: '#8A6BA8' }, { name: '暖橘', hex: '#E8A15C' }, { name: '米白', hex: '#F9F6FB' }],
+    logo: '爪印与零食骨头结合，突出"用品 + 零食"。',
+    sign: '宠物用品展示墙 + 小型烘干机，紫橘活泼配色。',
+    products: '猫条、冻干、牵引绳、玩具、鸡胸肉干等手工零食。',
+    price: '零食 9—39 元，用品按件。',
+    assets: ['展示墙', '零食包装', '价签', '会员卡', '宠物贴纸'],
+    points: ['养宠家庭复购稳定', '手工零食高毛利', '不做洗护避免异味']
+  },
+  'kids-stationery': {
+    name: '童趣小铺', en: 'TONGQU', mark: 'kids',
+    slogan: '放学啦，进来看看',
+    positioning: '儿童文具玩具 + 零食小站',
+    colors: [{ name: '童橙', hex: '#E89B3C' }, { name: '天蓝', hex: '#5BA7C9' }, { name: '米白', hex: '#FFF9EF' }],
+    logo: '铅笔与盲盒结合，传达"文具 + 惊喜"。',
+    sign: '文具玩具展示墙 + 门口零食盲盒小柜，橙蓝明快配色。',
+    products: '文具、玩具、盲盒、零食。',
+    price: '1—30 元，小额高频。',
+    assets: ['展示墙', '盲盒柜', '价签', '购物袋', '会员贴纸'],
+    points: ['放学时段集中爆发', '盲盒零食毛利高', '学校周边客流稳定']
+  },
+  'mahjong-tea-snack': {
+    name: '雀伴茶铺', en: 'QUEBAN TEA', mark: 'drink',
+    slogan: '牌桌边的茶水小吃，配送到桌',
+    positioning: '茶饮 + 棋牌配套小吃配送（与麻将室合作）',
+    colors: [{ name: '茶褐', hex: '#8A6A4F' }, { name: '雀红', hex: '#C65F45' }, { name: '米白', hex: '#FBF6EF' }],
+    logo: '茶杯与麻将牌结合，强调"专为牌桌服务"。',
+    sign: '饮品操作台 + 小吃展示柜，门口写"凭牌享折扣、可配送"。',
+    products: '茶水、柠檬茶、咖啡、瓜子花生、果切、卤味小食。',
+    price: '8—28 元，凭牌折扣。',
+    assets: ['操作台牌', '配送篮', '桌贴', '菜单板', '会员码'],
+    points: ['依附麻将室零获客', '配送锁定稳定订单', '分成模式放大客流']
+  },
+  'book-coffee': {
+    name: '书咖小坐', en: 'SHUKA', mark: 'book',
+    slogan: '翻两页书，喝一杯咖啡',
+    positioning: '二手书 + 文具 + 咖啡外带小站',
+    colors: [{ name: '书墨', hex: '#4E5C74' }, { name: '咖啡棕', hex: '#A4795A' }, { name: '米白', hex: '#F8F5EF' }],
+    logo: '翻开的书与咖啡杯结合，突出"阅读 + 咖啡"。',
+    sign: '书架墙 + 咖啡外带窗口 + 阅读凳，安静文艺调性。',
+    products: '二手书回收寄卖、文具零售、咖啡外带。',
+    price: '二手书 5—30 元，咖啡 12—22 元。',
+    assets: ['书架标', '咖啡杯贴', '菜单板', '书签', '会员卡'],
+    points: ['书引流、咖啡文具赚钱', '展示面适合书架陈列', '复合业态提高客单']
+  },
+  'mother-baby': {
+    name: '萌芽母婴', en: 'MENGYA', mark: 'kids',
+    slogan: '从第一口奶，到第一个玩具',
+    positioning: '母婴用品 + 玩具 + 育儿咨询',
+    colors: [{ name: '芽绿', hex: '#7AA87E' }, { name: '奶杏', hex: '#F0D9C0' }, { name: '米白', hex: '#FBF9F4' }],
+    logo: '嫩芽与奶瓶结合，寓意"陪伴成长"。',
+    sign: '母婴用品展示墙 + 咨询桌，柔和绿杏配色，信任感强。',
+    products: '纸尿裤、湿巾、小玩具、绘本、育儿咨询。',
+    price: '标品走量，咨询建立信任。',
+    assets: ['展示墙', '会员卡', '育儿手册', '价签', '社群码'],
+    points: ['母婴用品复购稳定', '社群 + 会员粘性强', '不做托育规避资质']
+  }
+};

@@ -1,0 +1,66 @@
+/* 铺立方站点交互：移动端菜单、FAQ 折叠、轻动画 */
+(function () {
+  'use strict';
+
+  // 移动端菜单
+  var toggle = document.querySelector('.menu-toggle');
+  var links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', function () {
+      links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', links.classList.contains('open') ? 'true' : 'false');
+    });
+    links.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') links.classList.remove('open');
+    });
+  }
+
+  // FAQ 折叠
+  document.querySelectorAll('.faq-q').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.closest('.faq-item');
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function (it) {
+        it.classList.remove('open');
+        it.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // 滚动进入动画（简洁 fade-up）
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.value-card, .biz-card, .step-card, .model-card, .tl-item').forEach(function (el, i) {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(14px)';
+      el.style.transition = 'opacity .5s ease ' + (i % 6 * 0.04) + 's, transform .5s ease ' + (i % 6 * 0.04) + 's';
+      io.observe(el);
+    });
+  }
+
+  // 演示表单：仅本地反馈，不提交
+  var form = document.getElementById('demo-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('form-msg');
+      if (msg) {
+        msg.textContent = '已收到演示提交（本站为展示站点，正式上线后请接入真实接口）。';
+        msg.classList.remove('hidden');
+      }
+      form.reset();
+    });
+  }
+})();

@@ -1,0 +1,11 @@
+# 依赖与系统
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 临时与密钥
+.env
+__pycache__/
+*.log
+_gen*.json
+_models*.json
