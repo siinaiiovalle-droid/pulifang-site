@@ -9,12 +9,14 @@
 运行：python scripts/gen-webp.py
 产物：assets/img/<原文件名>-<宽度>.webp（原 JPEG 保留，作为 <img> 回退）
 """
+import base64
 import io
+import json
 import os
 import sys
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageFilter
 except ImportError:
     print('需要 Pillow：pip install pillow', file=sys.stderr)
     sys.exit(1)
@@ -29,10 +31,16 @@ QUALITY = 80
 #   hero-*  首页主视觉：通栏
 #   bg-*    子页面分栏 hero 背景
 WIDTHS = {
-    'biz-': [400, 640, 900, 1400],
-    'hero-': [960, 1920],
+    'biz-': [400, 640, 900, 1132, 1400],
+    'hero-': [960, 1280, 1600, 1920],
     'bg-': [800, 1600],
 }
+
+# 低质量占位图（LQIP）：宽 24px 的模糊 JPEG，base64 后内联进 HTML。
+# 网络慢时页面先显示这张模糊图，不用等大图；大图加载失败时它也充当兜底。
+LQIP_WIDTH = 24
+LQIP_QUALITY = 35
+LQIP_FILE = os.path.join(ROOT, 'data', 'lqip.json')
 
 
 def out_path(src, width):
@@ -53,6 +61,19 @@ def convert(src, width):
         return buf.getvalue()
 
 
+def make_lqip(src):
+    """生成模糊占位图，返回 (data_uri, 宽, 高)"""
+    with Image.open(src) as im:
+        im = im.convert('RGB')
+        ow, oh = im.size
+        nh = max(1, int(round(oh * LQIP_WIDTH / ow)))
+        small = im.resize((LQIP_WIDTH, nh), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.6))
+        buf = io.BytesIO()
+        small.save(buf, 'JPEG', quality=LQIP_QUALITY, optimize=True)
+        uri = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+        return uri, ow, oh
+
+
 def main():
     if not os.path.isdir(IMG_DIR):
         print('找不到图片目录：%s' % IMG_DIR, file=sys.stderr)
@@ -62,6 +83,8 @@ def main():
     made = skipped = 0
     src_total = 0
     out_total = 0
+    lqip = {}
+    lqip_bytes = 0
 
     for name in files:
         src = os.path.join(IMG_DIR, name)
@@ -72,6 +95,12 @@ def main():
         src_mtime = os.path.getmtime(src)
         src_size = os.path.getsize(src)
         src_total += src_size
+
+        # 模糊占位图（每次都重算，体积很小）
+        uri, ow, oh = make_lqip(src)
+        key = os.path.splitext(name)[0]
+        lqip[key] = {'uri': uri, 'w': ow, 'h': oh}
+        lqip_bytes += len(uri)
 
         for w in widths:
             dst = out_path(src, w)
@@ -89,9 +118,13 @@ def main():
             print('  %s-%d.webp  %6.0f KB  (原 %6.0f KB)' % (
                 os.path.splitext(name)[0], w, len(data) / 1024, src_size / 1024))
 
+    with open(LQIP_FILE, 'w', encoding='utf-8') as f:
+        json.dump(lqip, f, ensure_ascii=False, separators=(',', ':'))
+
     print('生成 %d 个，跳过 %d 个（已是最新）' % (made, skipped))
     print('源图合计 %.1f MB -> WebP 合计 %.1f MB' % (
         src_total / 1024 / 1024, out_total / 1024 / 1024))
+    print('LQIP 占位 %d 张，内联后约 %.0f KB' % (len(lqip), lqip_bytes / 1024))
 
 
 if __name__ == '__main__':

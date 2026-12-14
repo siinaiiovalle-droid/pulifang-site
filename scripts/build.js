@@ -57,9 +57,18 @@ function bgImg(name, pre) { return `${pre || ''}assets/img/bg-${name}.jpg`; }
 /* ---------------- 响应式图片 ----------------
    原图是 4.2MP 大图，页面实际只显示 300x118（卡片封面）到 1200x400（详情大图）。
    scripts/gen-webp.py 会生成多档 WebP，这里按用途挑档并用 <picture> + srcset 输出，
-   老浏览器自动回退到原 JPEG。 */
+   老浏览器自动回退到原 JPEG。
+   另外 data/lqip.json 存着每张图的 24px 模糊占位图（base64 内联）：
+   网络慢时先显示占位图，不用等大图；大图失败时占位图也兜底，不会一直白块。 */
 const IMG_DIR = path.join(ROOT, 'assets', 'img');
 function webpExists(base, w) { return fs.existsSync(path.join(IMG_DIR, `${base}-${w}.webp`)); }
+
+let LQIP = {};
+try {
+  LQIP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lqip.json'), 'utf8'));
+} catch (e) {
+  console.warn('未找到 data/lqip.json，占位图功能关闭');
+}
 
 /**
  * 生成 <picture> 图片标记
@@ -71,6 +80,10 @@ function imgTag(pre, base, widths, o) {
   o = o || {};
   const p = pre || '';
   const avail = widths.filter(w => webpExists(base, w));
+  const lq = LQIP[base];
+  // 真实宽高：用于 aspect-ratio 占位，避免大图加载完页面高度跳动
+  const ratio = lq ? `aspect-ratio:${lq.w}/${lq.h};` : '';
+  const bg = lq ? `background-image:url(${lq.uri});` : '';
   const attrs = [
     `src="${p}assets/img/${base}.jpg"`,
     `alt="${o.alt || ''}"`,
@@ -78,14 +91,15 @@ function imgTag(pre, base, widths, o) {
     o.height ? `height="${o.height}"` : '',
     o.lazy === false ? 'loading="eager"' : 'loading="lazy"',
     'decoding="async"',
-    o.priority ? 'fetchpriority="high"' : '',
+    o.priority ? 'fetchpriority="high"' : (o.low ? 'fetchpriority="low"' : ''),
     o.cls ? `class="${o.cls}"` : '',
     o.style ? `style="${o.style}"` : ''
   ].filter(Boolean).join(' ');
+  const picStyle = (ratio || bg) ? ` style="${ratio}${bg}"` : '';
   if (!avail.length) return `<img ${attrs}>`; // 没有 WebP 产物时直接用原图
   const srcset = avail.map(w => `${p}assets/img/${base}-${w}.webp ${w}w`).join(', ');
   const sizes = o.sizes ? ` sizes="${o.sizes}"` : '';
-  return `<picture${o.pictureCls ? ` class="${o.pictureCls}"` : ''}>`
+  return `<picture${o.pictureCls ? ` class="${o.pictureCls}"` : ''}${picStyle}>`
     + `<source type="image/webp" srcset="${srcset}"${sizes}>`
     + `<img ${attrs}${sizes}>`
     + `</picture>`;
@@ -151,7 +165,7 @@ function footer(pre) {
 </footer>`;
 }
 
-function layout(title, active, body, pre) {
+function layout(title, active, body, pre, preload) {
   pre = pre || '';
   const v = ASSET_VER;
   return `<!DOCTYPE html>
@@ -161,6 +175,7 @@ function layout(title, active, body, pre) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${esc(brand.name)}——${esc(brand.subSlogan)}。${esc(brand.mission)}。">
 <title>${esc(title)} · ${brand.name}</title>
+${preload || ''}
 <link rel="stylesheet" href="${pre}assets/css/style.css?v=${v}">
 </head>
 <body>
@@ -177,7 +192,7 @@ ${footer(pre)}
 function bizCard(b, pre) {
   const cat = categories[b.cat];
   return `<a class="biz-card" href="${pre}business/${b.id}.html" style="--cat-color:${cat.color}">
-    <div class="biz-cover">${imgTag(pre, `biz-${b.id}`, [640, 400], { alt: `${esc(b.short)}真实场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px' })}</div>
+    <div class="biz-cover">${imgTag(pre, `biz-${b.id}`, [640, 400], { alt: `${esc(b.short)}真实场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px', low: true })}</div>
     <div class="biz-card-body">
       <div class="biz-top">
         <span class="biz-ic" style="background:${cat.color}1f;color:${cat.color}">${ic(cat.icon)}</span>
@@ -231,9 +246,17 @@ function sectionHead(kicker, title, lede, center) {
 
 /* ---------------- 首页 ---------------- */
 function renderIndex() {
+  // hero 是首屏 LCP，用 link preload 在解析 head 时就发起请求，比等 <img> 更早一个 RTT
+  const heroWs = [1920, 1600, 1280, 960].filter(w => webpExists('hero-storefront', w));
+  const preload = heroWs.length
+    ? `<link rel="preload" as="image" type="image/webp" fetchpriority="high"`
+      + ` href="assets/img/hero-storefront-${heroWs[0]}.webp"`
+      + ` imagesrcset="${heroWs.map(w => `assets/img/hero-storefront-${w}.webp ${w}w`).join(', ')}"`
+      + ` imagesizes="100vw">`
+    : '';
   const body = `
 <section class="hero hero-photo">
-  ${imgTag('', 'hero-storefront', [1920, 960], { alt: '社区门面真实场景', width: 1920, height: 1080, sizes: '100vw', lazy: false, priority: true, pictureCls: 'hero-bg' })}
+  ${imgTag('', 'hero-storefront', [1920, 1600, 1280, 960], { alt: '社区门面真实场景', width: 1920, height: 1080, sizes: '100vw', lazy: false, priority: true, pictureCls: 'hero-bg' })}
   <div class="wrap hero-inner">
     <div>
       <span class="hero-badge"><span class="dot"></span>${brand.subSlogan} · EST. ${brand.founded}</span>
@@ -325,7 +348,7 @@ function renderIndex() {
     </div>
   </div>
 </section>`;
-  return layout(brand.slogan + ' · ' + brand.subSlogan, 'index', body, '');
+  return layout(brand.slogan + ' · ' + brand.subSlogan, 'index', body, '', preload);
 }
 
 /* ---------------- 加盟合作 ---------------- */
@@ -517,7 +540,7 @@ function renderBusiness(b) {
     <p class="lede">${esc(b.summary)}</p>
   </div>
   <div class="detail-scene" style="--cat-color:${cat.color}">
-    ${imgTag('../', `biz-${b.id}`, [1400, 900], { alt: `${esc(b.short)}真实场景`, width: 1400, height: 933, sizes: '(max-width:760px) 92vw, 1200px' })}
+    ${imgTag('../', `biz-${b.id}`, [1400, 1132, 900], { alt: `${esc(b.short)}真实场景`, width: 1400, height: 933, sizes: '(max-width:760px) 92vw, 1200px', priority: true })}
     <span class="detail-scene-cap">${esc(bb.name)}</span>
   </div>
 
@@ -596,7 +619,7 @@ function renderBizBrands() {
     const c = bb.colors;
     return `<a class="bg-card" href="business/${b.id}.html#brand-system" style="--bg1:${c[0].hex};--bg2:${c[1].hex};--bgbg:${c[2].hex}">
       <div class="bg-card-top">
-        ${imgTag('', `biz-${b.id}`, [640, 400], { alt: `${bb.name}场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px' })}
+        ${imgTag('', `biz-${b.id}`, [640, 400], { alt: `${bb.name}场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px', low: true })}
         <div class="bg-card-shade" style="background:linear-gradient(135deg,${c[0].hex}cc,${c[1].hex}cc)"></div>
         <div class="bg-card-top-inner">
           <span class="bg-mark">${ic(bb.mark)}</span>

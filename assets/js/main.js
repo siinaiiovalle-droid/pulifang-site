@@ -50,6 +50,20 @@
     });
   }
 
+  // 图片预取：慢网络下浏览器自带的懒加载距离太短，用户滚到时图还没到。
+  // 提前 2500px 就把图片切成 eager，让下载和滚动同时进行。
+  if ('IntersectionObserver' in window) {
+    var pre = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var img = entry.target.tagName === 'IMG' ? entry.target : entry.target.querySelector('img');
+        if (img) img.loading = 'eager';
+        pre.unobserve(entry.target);
+      });
+    }, { rootMargin: '2500px 0px' });
+    document.querySelectorAll('picture').forEach(function (el) { pre.observe(el); });
+  }
+
   // 演示表单：仅本地反馈，不提交
   var form = document.getElementById('demo-form');
   if (form) {
