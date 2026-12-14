@@ -677,4 +677,85 @@ write('biz-brands.html', renderBizBrands());
 write('franchise.html', renderFranchise());
 write('rotate.html', renderRotate());
 businesses.forEach(b => write('business/' + b.id + '.html', renderBusiness(b)));
+
+/* ---------------- Service Worker ----------------
+   慢链路下第二次访问才是关键：SW 接管后图片/CSS/JS 全部本地命中，零网络请求。
+   GitHub Pages 只给 max-age=600，靠浏览器 HTTP 缓存撑不住，所以用 Cache Storage。
+   版本名带 ASSET_VER：每次构建都会换缓存，旧图不会残留。 */
+function renderSW() {
+  const v = ASSET_VER;
+  const precache = [
+    `assets/css/style.css?v=${v}`,
+    `assets/js/main.js?v=${v}`,
+    'assets/img/hero-storefront-1920.webp',
+    'assets/img/hero-storefront-1600.webp',
+    'assets/img/hero-storefront-960.webp'
+  ];
+  return `/* 由 scripts/build.js 生成，请勿手改 */
+const CACHE = 'pulifang-${v}';
+const PRECACHE = ${JSON.stringify(precache, null, 2)};
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // 单张失败不影响安装
+    await Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+const STATIC = /\\.(?:webp|jpg|jpeg|png|gif|svg|css|js|woff2?)$/i;
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (STATIC.test(url.pathname)) {
+    // 图片/CSS/JS：cache-first，问号后的版本号参与匹配（换版本即换缓存键）
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) c.put(req, res.clone());
+        return res;
+      } catch (err) {
+        const fallback = await c.match(req, { ignoreSearch: true });
+        if (fallback) return fallback;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  // 页面：network-first，断网/超时回退缓存
+  if (req.mode === 'navigate' || /\\.html?$/i.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) c.put(req, res.clone());
+        return res;
+      } catch (err) {
+        const hit = await c.match(req, { ignoreSearch: true });
+        return hit || (await c.match('index.html')) || Response.error();
+      }
+    })());
+  }
+});
+`;
+}
+write('sw.js', renderSW());
+
 console.log('完成：5 个主页面 + ' + businesses.length + ' 个业态子页面');
