@@ -215,9 +215,8 @@ function pageHero(kicker, titleHtml, sub, imgName, pre) {
       <p class="hero-split-sub">${sub}</p>
     </div>
   </div>
-  <div class="hero-split-img" role="img" aria-label="真实场景示意">
-    ${imgTag(pre || '', base, [1600, 800], { alt: '真实场景示意', width: 1600, height: 900, sizes: '(max-width:900px) 100vw, 50vw' })}
-    <span class="photo-credit">doubao-seedream-5-0-pro 生成 · 场景示意</span>
+  <div class="hero-split-img" role="img" aria-label="门店场景">
+    ${imgTag(pre || '', base, [1600, 800], { alt: '门店场景', width: 1600, height: 900, sizes: '(max-width:900px) 100vw, 50vw' })}
   </div>
 </section>`;
 }
@@ -263,7 +262,6 @@ function renderIndex() {
       </div>
     </div>
   </div>
-  <span class="photo-credit">画面由 doubao-seedream-5-0-pro 生成 · 场景示意</span>
 </section>
 
 <section class="section" id="about">
@@ -520,7 +518,7 @@ function renderBusiness(b) {
   </div>
   <div class="detail-scene" style="--cat-color:${cat.color}">
     ${imgTag('../', `biz-${b.id}`, [1400, 900], { alt: `${esc(b.short)}真实场景`, width: 1400, height: 933, sizes: '(max-width:760px) 92vw, 1200px' })}
-    <span class="detail-scene-cap">${esc(bb.name)} · 场景示意（AI 生成）</span>
+    <span class="detail-scene-cap">${esc(bb.name)}</span>
   </div>
 
   ${bizBrandSection(b)}
