@@ -268,10 +268,14 @@ svg { display: block; }
   background: var(--cat-color, var(--amber)); opacity: .85; z-index: 2;
 }
 .biz-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--cat-color, var(--amber)); }
-.biz-cover { margin: -20px -18px 14px; height: 118px; overflow: hidden; background: var(--paper-2); }
-.biz-cover picture { display: block; width: 100%; height: 100%; }
-.biz-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-.biz-card:hover .biz-cover img { transform: scale(1.06); }
+/* 业态卡封面：完整呈现整张场景图，不裁切成横条 */
+.biz-cover {
+  margin: -20px -18px 14px; height: auto; overflow: hidden; background: var(--paper-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.biz-cover picture { display: block; width: 100%; }
+.biz-cover img { width: 100%; height: auto; max-height: 280px; object-fit: contain; transition: transform .4s; }
+.biz-card:hover .biz-cover img { transform: scale(1.04); }
 .biz-card-body { display: flex; flex-direction: column; flex: 1; }
 .biz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .biz-ic { width: 42px; height: 42px; border-radius: 11px; flex: 0 0 auto; display: grid; place-items: center; }
@@ -357,9 +361,9 @@ table.data td b { color: var(--navy); }
 .detail-hero h1 { font-size: clamp(28px, 4vw, 44px); color: var(--navy); font-weight: 900; }
 .detail-hero .lede { font-size: 17px; color: var(--ink-2); margin-top: 14px; max-width: 820px; }
 
-.detail-scene { position: relative; margin: 4px 0 34px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.detail-scene { position: relative; margin: 4px 0 34px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); background: var(--paper-2); }
 .detail-scene picture { display: block; width: 100%; }
-.detail-scene img { width: 100%; height: clamp(220px, 34vw, 400px); object-fit: cover; display: block; }
+.detail-scene img { width: 100%; height: auto; display: block; }
 .detail-scene::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 -60px 60px -30px rgba(0,0,0,.55); pointer-events: none; }
 .detail-scene-cap {
   position: absolute; left: 20px; bottom: 14px; z-index: 2;
@@ -504,12 +508,14 @@ table.data td b { color: var(--navy); }
 .bg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .bg-card { background: var(--white); border: 1px solid var(--line); border-radius: 15px; overflow: hidden; transition: .25s; box-shadow: var(--shadow-sm); }
 .bg-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+/* 品牌馆卡片顶部：整张场景图完整显示，品牌名叠在图上 */
 .bg-card-top {
-  position: relative; height: 150px; color: #fff; text-align: center; overflow: hidden;
+  position: relative; height: auto; aspect-ratio: 3 / 2; color: #fff; text-align: center; overflow: hidden;
+  background: var(--navy);
 }
 .bg-card-top > picture { position: absolute; inset: 0; display: block; }
-.bg-card-top picture img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-.bg-card:hover .bg-card-top picture img { transform: scale(1.06); }
+.bg-card-top picture img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s; }
+.bg-card:hover .bg-card-top picture img { transform: scale(1.04); }
 .bg-card-shade { position: absolute; inset: 0; }
 .bg-card-top-inner {
   position: relative; z-index: 2; height: 100%;
