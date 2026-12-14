@@ -54,6 +54,43 @@ function bizImg(id, pre) { return `${pre || ''}assets/img/biz-${id}.jpg`; }
 // 页面背景图路径
 function bgImg(name, pre) { return `${pre || ''}assets/img/bg-${name}.jpg`; }
 
+/* ---------------- 响应式图片 ----------------
+   原图是 4.2MP 大图，页面实际只显示 300x118（卡片封面）到 1200x400（详情大图）。
+   scripts/gen-webp.py 会生成多档 WebP，这里按用途挑档并用 <picture> + srcset 输出，
+   老浏览器自动回退到原 JPEG。 */
+const IMG_DIR = path.join(ROOT, 'assets', 'img');
+function webpExists(base, w) { return fs.existsSync(path.join(IMG_DIR, `${base}-${w}.webp`)); }
+
+/**
+ * 生成 <picture> 图片标记
+ * @param {string} pre  路径前缀（子页面传 '../'）
+ * @param {string} base 不含扩展名的文件名，如 biz-community-mini-mart
+ * @param {number[]} widths  可用的 WebP 宽度档位（从大到小）
+ */
+function imgTag(pre, base, widths, o) {
+  o = o || {};
+  const p = pre || '';
+  const avail = widths.filter(w => webpExists(base, w));
+  const attrs = [
+    `src="${p}assets/img/${base}.jpg"`,
+    `alt="${o.alt || ''}"`,
+    o.width ? `width="${o.width}"` : '',
+    o.height ? `height="${o.height}"` : '',
+    o.lazy === false ? 'loading="eager"' : 'loading="lazy"',
+    'decoding="async"',
+    o.priority ? 'fetchpriority="high"' : '',
+    o.cls ? `class="${o.cls}"` : '',
+    o.style ? `style="${o.style}"` : ''
+  ].filter(Boolean).join(' ');
+  if (!avail.length) return `<img ${attrs}>`; // 没有 WebP 产物时直接用原图
+  const srcset = avail.map(w => `${p}assets/img/${base}-${w}.webp ${w}w`).join(', ');
+  const sizes = o.sizes ? ` sizes="${o.sizes}"` : '';
+  return `<picture${o.pictureCls ? ` class="${o.pictureCls}"` : ''}>`
+    + `<source type="image/webp" srcset="${srcset}"${sizes}>`
+    + `<img ${attrs}${sizes}>`
+    + `</picture>`;
+}
+
 /* ---------------- 公共骨架 ---------------- */
 const NAV = [
   { t: '首页', h: 'index.html', k: 'index' },
@@ -140,7 +177,7 @@ ${footer(pre)}
 function bizCard(b, pre) {
   const cat = categories[b.cat];
   return `<a class="biz-card" href="${pre}business/${b.id}.html" style="--cat-color:${cat.color}">
-    <div class="biz-cover"><img src="${bizImg(b.id, pre)}" alt="${esc(b.short)}真实场景" loading="lazy"></div>
+    <div class="biz-cover">${imgTag(pre, `biz-${b.id}`, [640, 400], { alt: `${esc(b.short)}真实场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px' })}</div>
     <div class="biz-card-body">
       <div class="biz-top">
         <span class="biz-ic" style="background:${cat.color}1f;color:${cat.color}">${ic(cat.icon)}</span>
@@ -168,7 +205,8 @@ function tierBlock(t, pre) {
 }
 
 // 子页面分栏 hero：左侧深色文字面板，右侧真实场景大图
-function pageHero(kicker, titleHtml, sub, imgName) {
+function pageHero(kicker, titleHtml, sub, imgName, pre) {
+  const base = imgName.replace(/\.jpg$/, '');
   return `<section class="hero-split">
   <div class="hero-split-text">
     <div class="wrap-inner">
@@ -178,7 +216,7 @@ function pageHero(kicker, titleHtml, sub, imgName) {
     </div>
   </div>
   <div class="hero-split-img" role="img" aria-label="真实场景示意">
-    <img src="assets/img/${imgName}" alt="真实场景示意">
+    ${imgTag(pre || '', base, [1600, 800], { alt: '真实场景示意', width: 1600, height: 900, sizes: '(max-width:900px) 100vw, 50vw' })}
     <span class="photo-credit">doubao-seedream-5-0-pro 生成 · 场景示意</span>
   </div>
 </section>`;
@@ -196,6 +234,7 @@ function sectionHead(kicker, title, lede, center) {
 function renderIndex() {
   const body = `
 <section class="hero hero-photo">
+  ${imgTag('', 'hero-storefront', [1920, 960], { alt: '社区门面真实场景', width: 1920, height: 1080, sizes: '100vw', lazy: false, priority: true, pictureCls: 'hero-bg' })}
   <div class="wrap hero-inner">
     <div>
       <span class="hero-badge"><span class="dot"></span>${brand.subSlogan} · EST. ${brand.founded}</span>
@@ -479,8 +518,8 @@ function renderBusiness(b) {
     <h1>${esc(b.name)}</h1>
     <p class="lede">${esc(b.summary)}</p>
   </div>
-  <div class="detail-scene">
-    <img src="${bizImg(b.id, '../')}" alt="${esc(b.short)}真实场景" style="--cat-color:${cat.color}">
+  <div class="detail-scene" style="--cat-color:${cat.color}">
+    ${imgTag('../', `biz-${b.id}`, [1400, 900], { alt: `${esc(b.short)}真实场景`, width: 1400, height: 933, sizes: '(max-width:760px) 92vw, 1200px' })}
     <span class="detail-scene-cap">${esc(bb.name)} · 场景示意（AI 生成）</span>
   </div>
 
@@ -559,7 +598,7 @@ function renderBizBrands() {
     const c = bb.colors;
     return `<a class="bg-card" href="business/${b.id}.html#brand-system" style="--bg1:${c[0].hex};--bg2:${c[1].hex};--bgbg:${c[2].hex}">
       <div class="bg-card-top">
-        <img src="${bizImg(b.id, '')}" alt="${bb.name}场景" loading="lazy">
+        ${imgTag('', `biz-${b.id}`, [640, 400], { alt: `${bb.name}场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px' })}
         <div class="bg-card-shade" style="background:linear-gradient(135deg,${c[0].hex}cc,${c[1].hex}cc)"></div>
         <div class="bg-card-top-inner">
           <span class="bg-mark">${ic(bb.mark)}</span>
@@ -597,6 +636,14 @@ ${pageHero('BRAND GALLERY · 业态品牌馆', '25 个业态，<em>25 套可加�
 }
 
 /* ---------------- 输出 ---------------- */
+// 先跑一遍图片优化流水线，生成多档 WebP；失败不阻断构建（自动退回原 JPEG）
+try {
+  const { execFileSync } = require('child_process');
+  console.log(execFileSync('python', [path.join(__dirname, 'gen-webp.py')], { encoding: 'utf8' }).trim());
+} catch (e) {
+  console.warn('图片优化跳过（' + (e.message || e).toString().split('\n')[0] + '），本次构建使用原图');
+}
+
 function write(rel, content) {
   const p = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
