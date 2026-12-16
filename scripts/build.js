@@ -108,8 +108,7 @@ function imgTag(pre, base, widths, o) {
 /* ---------------- 公共骨架 ---------------- */
 const NAV = [
   { t: '首页', h: 'index.html', k: 'index' },
-  { t: '业态品牌馆', h: 'biz-brands.html', k: 'bizbrand' },
-  { t: '业态库', h: 'index.html#businesses', k: 'biz' },
+  { t: '业态品牌馆', h: 'index.html#businesses', k: 'biz' },
   { t: '加盟合作', h: 'franchise.html', k: 'franchise' },
   { t: '业态轮换', h: 'rotate.html', k: 'rotate' }
 ];
@@ -189,21 +188,42 @@ ${footer(pre)}
 }
 
 /* ---------------- 组件 ---------------- */
+// 业态库 + 品牌馆合并卡片：封面叠品牌标志与品牌名，正文含业态简介、品牌口号、配色、标签与双入口
 function bizCard(b, pre) {
   const cat = categories[b.cat];
-  return `<a class="biz-card" href="${pre}business/${b.id}.html" style="--cat-color:${cat.color}">
-    <div class="biz-cover">${imgTag(pre, `biz-${b.id}`, [640, 400], { alt: `${esc(b.short)}真实场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px', low: true })}</div>
+  const bb = bizBrands[b.id];
+  const c = bb.colors;
+  return `<article class="biz-card" style="--cat-color:${cat.color};--bb1:${c[0].hex}">
+    <div class="biz-cover">
+      ${imgTag(pre, `biz-${b.id}`, [640, 400], { alt: `${esc(b.short)}真实场景`, width: 640, height: 427, sizes: '(max-width:480px) 92vw, (max-width:760px) 46vw, (max-width:1000px) 30vw, 270px', low: true })}
+      <div class="biz-cover-shade" style="background:linear-gradient(155deg,${c[0].hex}e6,#12283ad6)"></div>
+      <div class="biz-cover-brand">
+        <span class="biz-mark">${ic(bb.mark)}</span>
+        <b>${esc(bb.name)}</b>
+        <span class="biz-en">${esc(bb.en)}</span>
+      </div>
+    </div>
     <div class="biz-card-body">
       <div class="biz-top">
         <span class="biz-ic" style="background:${cat.color}1f;color:${cat.color}">${ic(cat.icon)}</span>
         <span class="biz-no">NO.${String(b.no).padStart(2, '0')} · ${cat.name}</span>
       </div>
-      <h4>${esc(b.short)}</h4>
+      <h4 class="biz-title"><a href="${pre}business/${b.id}.html">${esc(b.short)}</a></h4>
       <p class="biz-sum">${esc(b.summary)}</p>
+      <div class="biz-brand">
+        <div class="biz-brand-top">
+          <p class="biz-slogan">「 ${esc(bb.slogan)} 」</p>
+          <div class="biz-swatches" aria-label="品牌配色">${c.map(x => `<i style="background:${x.hex}" title="${esc(x.name)} ${x.hex}"></i>`).join('')}</div>
+        </div>
+        <p class="biz-position">${esc(bb.positioning)}</p>
+      </div>
       <div class="biz-tags">${b.tags.slice(0, 2).map(t => `<span class="biz-tag">${esc(t)}</span>`).join('')}</div>
-      <span class="biz-more">查看业态详情 ${ic('rarrow')}</span>
+      <div class="biz-foot">
+        <span class="biz-more">业态详情 ${ic('rarrow')}</span>
+        <a class="biz-brand-link" href="${pre}business/${b.id}.html#brand-system"><i style="background:${c[0].hex}"></i>品牌系统 ${ic('rarrow')}</a>
+      </div>
     </div>
-  </a>`;
+  </article>`;
 }
 
 function tierBlock(t, pre) {
@@ -298,7 +318,7 @@ function renderIndex() {
 
 <section class="section section-tint" id="businesses">
   <div class="wrap">
-    ${sectionHead('BUSINESS LIBRARY', '业态库 · 25 个可落地方向', '按铺型适配度分为四个梯队，每个业态都有独立子页面，含做法、适配原因、关键风险、证照与轮换建议。', true)}
+    ${sectionHead('BUSINESS LIBRARY &amp; BRANDS', '业态品牌馆 · 25 个业态，25 套可加盟品牌', '按铺型适配度分为四个梯队。每个业态既是一套可落地的做法，也是一个独立门店品牌——品牌名、口号、标志、专属配色与视觉物料。点卡片看业态详情，点「品牌系统」直达完整品牌方案。', true)}
     <div class="grid grid-4" style="margin:38px 0 46px">
       ${tiers.map(t => `<a class="value-card" href="#tier-${t.id}" style="border-top:4px solid ${t.color}">
         <span class="ic" style="background:${t.color}1a;color:${t.color}">${ic('layers')}</span>
@@ -317,20 +337,7 @@ function renderIndex() {
       <div class="model-card"><span class="ic">${ic('copy')}</span><h3>别人做 · 加盟复制</h3><p>把跑通的业态沉淀为品牌、SOP 与供应链，开放加盟，收授权费与管理服务费。</p></div>
       <div class="model-card"><span class="ic">${ic('refresh')}</span><h3>换着做 · 年度轮换</h3><p>每年按收益与兴趣双轨复盘，轻改造切换业态，兴趣与赚钱可以兼得。</p></div>
     </div>
-    <div class="center" style="margin-top:34px"><a class="btn btn-outline" href="biz-brands.html">逛 25 个业态品牌 ${ic('rarrow')}</a></div>
-  </div>
-</section>
-
-<section class="section section-tint">
-  <div class="wrap">
-    ${sectionHead('BUSINESS BRANDS', '每个业态，都有自己的品牌', '25 套独立门店品牌，各有品牌名、口号、专属配色、标志与视觉物料。可自营、可加盟，也可随门店业态轮换而替换。', true)}
-    <div class="grid grid-4" style="margin-top:38px">
-      ${businesses.slice(0, 8).map(b => { const bb = bizBrands[b.id]; const c = bb.colors; return `<a class="value-card" href="business/${b.id}.html#brand-system" style="border-top:4px solid ${c[0].hex}">
-        <span class="ic" style="background:${c[0].hex}1a;color:${c[0].hex}">${ic(bb.mark)}</span>
-        <h3>${bb.name}</h3><p>${bb.en} · ${bb.slogan}</p>
-      </a>`; }).join('')}
-    </div>
-    <div class="center" style="margin-top:28px"><a class="btn btn-primary" href="biz-brands.html">查看全部 25 个业态品牌 ${ic('rarrow')}</a></div>
+    <div class="center" style="margin-top:34px"><a class="btn btn-outline" href="#businesses">逛 25 个业态品牌 ${ic('rarrow')}</a></div>
   </div>
 </section>
 
@@ -462,7 +469,7 @@ ${pageHero('ROTATION · 业态轮换', '每年一复盘，<em>该换就换</em>'
     <div class="timeline" style="margin-top:36px">
       ${rotation.benefits.map((b, i) => `<div class="tl-item"><h4>${String(i + 1).padStart(2, '0')} · ${b.split('，')[0]}</h4><p>${b}</p></div>`).join('')}
     </div>
-    <div class="center" style="margin-top:36px"><a class="btn btn-outline" href="index.html#businesses">回到业态库挑一个方向 ${ic('rarrow')}</a></div>
+    <div class="center" style="margin-top:36px"><a class="btn btn-outline" href="index.html#businesses">回到业态品牌馆挑一个方向 ${ic('rarrow')}</a></div>
   </div>
 </section>`;
   return layout('业态轮换', 'rotate', body, '');
@@ -529,7 +536,7 @@ function renderBusiness(b) {
 
   const body = `
 <div class="wrap">
-  <div class="crumb"><a href="../index.html">首页</a><span>/</span><a href="../index.html#businesses">业态库</a><span>/</span>${esc(b.short)}</div>
+  <div class="crumb"><a href="../index.html">首页</a><span>/</span><a href="../index.html#businesses">业态品牌馆</a><span>/</span>${esc(b.short)}</div>
   <div class="detail-hero">
     <div class="tag-row">
       <span class="pill tier">NO.${String(b.no).padStart(2, '0')} · ${tier.name}</span>
@@ -612,48 +619,25 @@ function renderBusiness(b) {
   return layout(b.name, 'biz', body, '../');
 }
 
-/* ---------------- 业态品牌馆 ---------------- */
-function renderBizBrands() {
-  const cards = businesses.map(b => {
-    const bb = bizBrands[b.id];
-    const c = bb.colors;
-    return `<a class="bg-card" href="business/${b.id}.html#brand-system" style="--bg1:${c[0].hex};--bg2:${c[1].hex};--bgbg:${c[2].hex}">
-      <div class="bg-card-top">
-        ${imgTag('', `biz-${b.id}`, [640, 400], { alt: `${bb.name}场景`, width: 640, height: 427, sizes: '(max-width:760px) 92vw, 300px', low: true })}
-        <div class="bg-card-shade" style="background:linear-gradient(135deg,${c[0].hex}cc,${c[1].hex}cc)"></div>
-        <div class="bg-card-top-inner">
-          <span class="bg-mark">${ic(bb.mark)}</span>
-          <b>${bb.name}</b>
-          <span class="bg-en">${bb.en}</span>
-        </div>
-      </div>
-      <div class="bg-card-body">
-        <span class="bg-tier">NO.${String(b.no).padStart(2, '0')} · ${tiers[b.tier - 1].name}</span>
-        <p class="bg-slogan">「 ${bb.slogan} 」</p>
-        <p class="bg-position">${bb.positioning}</p>
-        <div class="bg-swatches">${c.map(x => `<i style="background:${x.hex}" title="${x.name}"></i>`).join('')}</div>
-        <span class="bg-more">查看完整品牌系统 ${ic('rarrow')}</span>
-      </div>
-    </a>`;
-  }).join('');
-
-  const body = `
-${pageHero('BRAND GALLERY · 业态品牌馆', '25 个业态，<em>25 套可加盟品牌</em>', '每个业态都是一套独立的门店品牌：品牌名、口号、标志、专属配色、门头空间、产品线与视觉物料。既可自营赚钱，也可授权加盟；门店换业态时，整套品牌随之替换。', 'bg-brands.jpg')}
-
-<section class="section">
-  <div class="wrap">
-    ${sectionHead('ONE BRAND PER BUSINESS', '点击任一品牌，查看完整品牌系统', '每个品牌卡片都链接到对应业态子页面的「本业态品牌系统」区块。', true)}
-    <div class="bg-grid" style="margin-top:40px">${cards}</div>
-  </div>
-</section>
-
-<section class="section-sm">
-  <div class="wrap"><div class="cta-band">
-    <div><h2>一铺多牌，随需切换</h2><p>自有门店可先用一套品牌试营业，再按年份与收益切换成别的品牌，实现"一铺多生意"。</p></div>
-    <a class="btn btn-primary" href="rotate.html">了解业态轮换 ${ic('rarrow')}</a>
-  </div></div>
-</section>`;
-  return layout('业态品牌馆', 'bizbrand', body, '');
+/* ---------------- 业态品牌馆旧地址 ----------------
+   业态品牌馆已与业态库合并为首页 #businesses 的「业态品牌馆」，
+   旧地址保留一个极简跳转页，避免外部收藏/搜索引擎旧链接失效。 */
+function renderBizBrandsRedirect() {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=index.html#businesses">
+<link rel="canonical" href="index.html#businesses">
+<title>业态品牌馆 · ${brand.name}</title>
+<script>location.replace('index.html#businesses');</script>
+</head>
+<body>
+<p>业态品牌馆已与业态库合并，正在前往 <a href="index.html#businesses">业态品牌馆</a>…</p>
+</body>
+</html>
+`;
 }
 
 /* ---------------- 输出 ---------------- */
@@ -673,7 +657,7 @@ function write(rel, content) {
 }
 
 write('index.html', renderIndex());
-write('biz-brands.html', renderBizBrands());
+write('biz-brands.html', renderBizBrandsRedirect());
 write('franchise.html', renderFranchise());
 write('rotate.html', renderRotate());
 businesses.forEach(b => write('business/' + b.id + '.html', renderBusiness(b)));

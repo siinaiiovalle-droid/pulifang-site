@@ -259,9 +259,10 @@ svg { display: block; }
 .tier-head p { flex-basis: 100%; font-size: 14px; color: var(--ink-2); }
 
 .biz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+/* 业态品牌馆卡片：业态信息 + 品牌系统二合一 */
 .biz-card {
   background: var(--white); border: 1px solid var(--line); border-radius: 14px;
-  padding: 20px 18px 18px; display: flex; flex-direction: column;
+  padding: 0 0 18px; display: flex; flex-direction: column;
   transition: .25s; position: relative; overflow: hidden;
 }
 .biz-card::before {
@@ -269,10 +270,11 @@ svg { display: block; }
   background: var(--cat-color, var(--amber)); opacity: .85; z-index: 2;
 }
 .biz-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--cat-color, var(--amber)); }
-/* 业态卡封面：统一 3:2 高度，图片完整不裁切
+.biz-card:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+/* 封面：统一 3:2 完整显示，叠加品牌渐变、标志与品牌名
    留白处铺的是同一张图的 24px 模糊占位图（picture 内联 LQIP 背景），不会突兀 */
 .biz-cover {
-  margin: -20px -18px 14px; height: auto; aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-2);
+  position: relative; margin: 0 0 14px; height: auto; aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-2);
   display: flex; align-items: center; justify-content: center;
 }
 .biz-cover picture {
@@ -281,18 +283,55 @@ svg { display: block; }
 }
 .biz-cover img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s; }
 .biz-card:hover .biz-cover img { transform: scale(1.04); }
-.biz-card-body { display: flex; flex-direction: column; flex: 1; }
-.biz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.biz-cover-shade { position: absolute; inset: 0; }
+.biz-cover-brand {
+  position: absolute; inset: 0; padding: 12px; color: #fff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .28);
+}
+.biz-mark {
+  width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .22);
+  display: grid; place-items: center;
+}
+.biz-mark svg { width: 23px; height: 23px; }
+.biz-cover-brand b { font-size: 19px; letter-spacing: .05em; line-height: 1.25; }
+.biz-en { font-size: 10px; letter-spacing: .18em; opacity: .9; }
+.biz-card-body { display: flex; flex-direction: column; flex: 1; padding: 0 18px; }
+.biz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .biz-ic { width: 42px; height: 42px; border-radius: 11px; flex: 0 0 auto; display: grid; place-items: center; }
 .biz-ic svg { width: 22px; height: 22px; }
 .biz-no { font-size: 11px; color: var(--ink-3); font-weight: 700; letter-spacing: .08em; }
-.biz-card h4 { font-size: 15.5px; color: var(--navy); line-height: 1.45; min-height: 44px; }
-.biz-card .biz-sum { font-size: 13px; color: var(--ink-2); margin: 10px 0 14px; flex: 1; line-height: 1.65; }
-.biz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.biz-card h4 { font-size: 15.5px; color: var(--navy); line-height: 1.45; }
+.biz-title a { color: inherit; }
+/* 整卡点击进业态详情；品牌系统链接 z-index 更高，独立可点 */
+.biz-title a::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: 14px; }
+.biz-card .biz-sum { font-size: 13px; color: var(--ink-2); margin: 8px 0 12px; flex: 1; line-height: 1.65; }
+.biz-brand {
+  background: var(--paper-2); border-left: 3px solid var(--bb1, var(--amber)); border-radius: 0 9px 9px 0;
+  padding: 9px 11px; margin-bottom: 12px;
+}
+.biz-brand-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.biz-slogan { font-size: 12.5px; font-weight: 700; color: var(--navy); line-height: 1.5; }
+.biz-swatches { display: flex; gap: 4px; flex: 0 0 auto; }
+.biz-swatches i { width: 15px; height: 15px; border-radius: 5px; border: 1px solid rgba(18, 40, 58, .12); }
+.biz-position {
+  font-size: 11px; color: var(--ink-2); margin-top: 3px; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.biz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .biz-tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); }
-.biz-more { font-size: 13px; font-weight: 700; color: var(--amber-d); display: inline-flex; align-items: center; gap: 6px; }
+.biz-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.biz-more { font-size: 13px; font-weight: 700; color: var(--amber-d); display: inline-flex; align-items: center; gap: 5px; }
 .biz-more svg { width: 15px; height: 15px; transition: transform .2s; }
 .biz-card:hover .biz-more svg { transform: translateX(4px); }
+.biz-brand-link {
+  position: relative; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 700; color: var(--navy); background: var(--paper-2);
+  padding: 5px 10px; border-radius: 7px; white-space: nowrap; transition: .18s;
+}
+.biz-brand-link i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.biz-brand-link svg { width: 13px; height: 13px; }
+.biz-brand-link:hover { background: var(--navy); color: #fff; }
 
 /* ---------- 模式三卡 ---------- */
 .model-card {
@@ -513,36 +552,6 @@ table.data td b { color: var(--navy); }
 .bb-points-grid div span { flex: 0 0 auto; color: var(--bb2); margin-top: 3px; }
 .bb-points-grid div svg { width: 17px; height: 17px; }
 
-/* 业态品牌馆 */
-.bg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.bg-card { background: var(--white); border: 1px solid var(--line); border-radius: 15px; overflow: hidden; transition: .25s; box-shadow: var(--shadow-sm); }
-.bg-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
-/* 品牌馆卡片顶部：整张场景图完整显示，品牌名叠在图上 */
-.bg-card-top {
-  position: relative; height: auto; aspect-ratio: 3 / 2; color: #fff; text-align: center; overflow: hidden;
-  background: var(--navy);
-}
-.bg-card-top > picture { position: absolute; inset: 0; display: block; background-size: cover; background-position: center; }
-.bg-card-top picture img { width: 100%; height: 100%; object-fit: contain; transition: transform .4s; }
-.bg-card:hover .bg-card-top picture img { transform: scale(1.04); }
-.bg-card-shade { position: absolute; inset: 0; }
-.bg-card-top-inner {
-  position: relative; z-index: 2; height: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-}
-.bg-mark { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.2); display: grid; place-items: center; }
-.bg-mark svg { width: 24px; height: 24px; }
-.bg-card-top b { font-size: 20px; letter-spacing: .06em; }
-.bg-en { font-size: 10px; letter-spacing: .2em; opacity: .85; }
-.bg-card-body { padding: 16px 18px 18px; }
-.bg-tier { font-size: 11px; color: var(--ink-3); font-weight: 700; }
-.bg-slogan { font-size: 14px; font-weight: 700; color: var(--navy); margin-top: 8px; }
-.bg-position { font-size: 12px; color: var(--ink-2); margin-top: 6px; min-height: 36px; }
-.bg-swatches { display: flex; gap: 6px; margin: 12px 0; }
-.bg-swatches i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); }
-.bg-more { font-size: 12px; font-weight: 700; color: var(--amber-d); display: inline-flex; align-items: center; gap: 5px; }
-.bg-more svg { width: 14px; height: 14px; }
-
 /* ---------- 响应式 ---------- */
 @media (max-width: 1000px) {
   .hero-inner { grid-template-columns: 1fr; }
@@ -551,7 +560,6 @@ table.data td b { color: var(--navy); }
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .detail-layout { grid-template-columns: 1fr; }
   .side-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .bg-grid { grid-template-columns: repeat(3, 1fr); }
   .hero-split { grid-template-columns: 1fr; }
   .hero-split-img { height: 260px; order: -1; }
   .wrap-inner { margin: 0; padding: 46px 24px 50px; max-width: none; }
@@ -585,11 +593,9 @@ table.data td b { color: var(--navy); }
   .bb-slogan { padding: 24px 20px; }
   .bb-points { padding: 22px 20px; }
   .bb-points-grid { grid-template-columns: 1fr; }
-  .bg-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 480px) {
   .biz-grid { grid-template-columns: 1fr; }
   .swatches { grid-template-columns: 1fr; }
   .hero h1 { font-size: 38px; }
-  .bg-grid { grid-template-columns: 1fr; }
 }

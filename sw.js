@@ -1,8 +1,8 @@
 /* 由 scripts/build.js 生成，请勿手改 */
-const CACHE = 'pulifang-mqnj6y';
+const CACHE = 'pulifang-pftpre';
 const PRECACHE = [
-  "assets/css/style.css?v=mqnj6y",
-  "assets/js/main.js?v=mqnj6y",
+  "assets/css/style.css?v=pftpre",
+  "assets/js/main.js?v=pftpre",
   "assets/img/hero-storefront-1920.webp",
   "assets/img/hero-storefront-1600.webp",
   "assets/img/hero-storefront-960.webp"
