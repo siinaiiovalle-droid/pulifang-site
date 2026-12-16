@@ -8,7 +8,7 @@ const d = require('../data/site.js');
 const bizBrands = require('../data/biz-brands.js');
 
 const ROOT = path.join(__dirname, '..');
-const { brand, tiers, categories, businesses, rotation, franchise } = d;
+const { brand, tiers, categories, businesses, rotation, franchise, plan } = d;
 const ASSET_VER = Date.now().toString(36).slice(-6); // 整站统一的资源版本号
 
 /* ---------------- 图标库（纯内联 SVG，零依赖） ---------------- */
@@ -108,6 +108,7 @@ function imgTag(pre, base, widths, o) {
 /* ---------------- 公共骨架 ---------------- */
 const NAV = [
   { t: '首页', h: 'index.html', k: 'index' },
+  { t: '雀友补给站', h: 'plan.html', k: 'plan', badge: '当前方案' },
   { t: '业态品牌馆', h: 'index.html#businesses', k: 'biz' },
   { t: '加盟合作', h: 'franchise.html', k: 'franchise' },
   { t: '业态轮换', h: 'rotate.html', k: 'rotate' }
@@ -117,7 +118,7 @@ const NAV = [
 const TOP5 = ['community-mini-mart', 'hot-braised-takeout', 'nail-lash-skin', 'quick-haircut', 'express-service'];
 
 function header(active, pre) {
-  const links = NAV.map(n => `<a href="${pre}${n.h}" class="${n.k === active ? 'active' : ''}">${n.t}</a>`).join('');
+  const links = NAV.map(n => `<a href="${pre}${n.h}" class="${n.k === active ? 'active' : ''}">${n.t}${n.badge ? `<span class="nav-badge">${n.badge}</span>` : ''}</a>`).join('');
   const top5 = TOP5.map(id => {
     const b = businesses.find(x => x.id === id);
     const bb = bizBrands[id];
@@ -149,7 +150,7 @@ function footer(pre) {
       </div>
       <div class="footer-col">
         <h4>站点导航</h4>
-        ${NAV.map(n => `<a href="${pre}${n.h}">${n.t}</a>`).join('')}
+        ${NAV.map(n => `<a href="${pre}${n.h}">${n.t}${n.badge ? `（${n.badge}）` : ''}</a>`).join('')}
       </div>
       <div class="footer-col">
         <h4>业态梯队</h4>
@@ -533,6 +534,10 @@ function renderBusiness(b) {
   const prev = businesses[b.no - 2];
   const next = businesses[b.no];
   const related = businesses.filter(x => x.tier === b.tier && x.id !== b.id).slice(0, 3);
+  // 当前方案对应的业态，在详情页顶部挂直达策划页的入口
+  const planCta = b.id === plan.bizId
+    ? `<a class="plan-cta" href="../plan.html"><span class="plan-cta-tag">当前方案</span><b>${plan.brand} · 查看完整策划方案</b>${ic('rarrow')}</a>`
+    : '';
 
   const body = `
 <div class="wrap">
@@ -546,6 +551,7 @@ function renderBusiness(b) {
     <h1>${esc(b.name)}</h1>
     <p class="lede">${esc(b.summary)}</p>
   </div>
+  ${planCta}
   <div class="detail-scene" style="--cat-color:${cat.color}">
     ${imgTag('../', `biz-${b.id}`, [1400, 1132, 900], { alt: `${esc(b.short)}真实场景`, width: 1400, height: 933, sizes: '(max-width:760px) 92vw, 1200px', priority: true })}
     <span class="detail-scene-cap">${esc(bb.name)}</span>
@@ -640,6 +646,234 @@ function renderBizBrandsRedirect() {
 `;
 }
 
+/* ---------------- 当前方案：雀友补给站（详细策划） ---------------- */
+function renderPlan() {
+  const p = plan;
+  const b = businesses.find(x => x.id === p.bizId);
+  const bb = bizBrands[p.bizId];
+
+  const body = `
+<section class="plan-hero">
+  <div class="wrap plan-hero-inner">
+    <div class="plan-hero-text">
+      <span class="hero-badge"><span class="dot"></span>${p.kicker}</span>
+      <h1>${p.brand}<em>${p.slogan}</em></h1>
+      <p class="plan-en">${p.en} · ${esc(bb.positioning)}</p>
+      <p class="hero-sub">${p.heroSub}</p>
+      <div class="plan-hero-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#finance">看投入与测算 ${ic('rarrow')}</a>
+        <a class="btn btn-ghost" href="business/${b.id}.html">查看业态档案</a>
+      </div>
+    </div>
+    <div class="plan-hero-media">
+      <div class="plan-shot">
+        ${imgTag('', `biz-${b.id}`, [1400, 1132, 900], { alt: `${p.brand}门店场景`, width: 1400, height: 933, sizes: '(max-width:1000px) 92vw, 46vw', priority: true })}
+        <span class="plan-shot-cap">${p.brand} · 门店场景</span>
+      </div>
+      <div class="plan-hero-stamp"><span>NO.${String(b.no).padStart(2, '0')}</span><b>${bb.name}</b><i>${bb.en}</i></div>
+    </div>
+  </div>
+</section>
+
+<section class="plan-facts-section">
+  <div class="wrap">
+    <div class="plan-facts">
+      ${p.facts.map(f => `<div class="plan-fact"><span class="k">${f.k}</span><b>${f.v}</b><span class="s">${f.s}</span></div>`).join('')}
+    </div>
+    <nav class="plan-toc" aria-label="方案目录">${p.toc.map(t => `<a href="#${t.id}">${t.t}</a>`).join('')}</nav>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="wrap">
+    ${sectionHead('WHY THIS ONE', '为什么当前方案是雀友补给站', '它不创造新需求，而是把一间 24 小时麻将室门口已经存在的夜间消费，用一个品牌、一盏灯和一个筐接住。', true)}
+    <div class="grid grid-4" style="margin-top:42px">
+      ${p.why.map(w => `<div class="value-card"><span class="ic">${ic(w.icon)}</span><h3>${w.title}</h3><p>${w.desc}</p></div>`).join('')}
+    </div>
+    <div class="plan-decision"><span>当前方案结论</span><p>${p.decision}</p></div>
+    <div class="note-box" style="margin-top:16px">${p.avoidNote}</div>
+  </div>
+</section>
+
+<section class="section section-tint" id="space">
+  <div class="wrap">
+    ${sectionHead('STORE MODEL · 铺位模型', '7m 展示面 × 3.3m 进深 = 23㎡', p.space.summary, true)}
+    <div class="plan-floor" style="margin-top:36px">
+      <div class="plan-floor-front"><span>临街 · 7m 展示面</span><b>${p.brand} 雀红底白字高亮灯箱 · 通长常亮</b></div>
+      <div class="plan-floor-grid">
+        ${p.space.zones.map(z => `<div class="plan-zone"><b>${z.name}</b><span>${z.w}</span><p>${z.desc}</p></div>`).join('')}
+      </div>
+      <div class="plan-floor-depth"><span>进深 3.3m</span><span>${p.space.floorNote}</span></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:26px;gap:24px;align-items:start">
+      <div class="plan-panel">
+        <h3>${ic('target')}选址硬条件</h3>
+        <ul class="check-list">${p.space.requirements.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="plan-panel">
+        <h3>${ic('cube')}改造与陈列要点</h3>
+        <ul class="check-list">${p.space.build.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="brand">
+  <div class="wrap">
+    ${sectionHead('BRAND SYSTEM · 品牌形象', '一套只讲三件事的门店品牌', p.identity.intro, true)}
+    <div class="plan-brand" style="margin-top:36px">
+      <div class="plan-brand-head" style="background:linear-gradient(135deg,${bb.colors[0].hex},${bb.colors[1].hex})">
+        <span class="plan-brand-mark">${ic(bb.mark)}</span>
+        <div><b>${bb.name}</b><span>${bb.en}</span></div>
+        <p class="plan-brand-slogan">「 ${bb.slogan} 」</p>
+      </div>
+      <div class="plan-brand-body">
+        <div>
+          <h4>品牌定位</h4><p>${esc(bb.positioning)}。只服务牌桌旁的即时需求，不和便利店比"全"，只比"快"与"懂牌局"。</p>
+          <h4>标志释义</h4><p>${esc(bb.logo)}</p>
+          <h4>门头与空间</h4><p>${esc(bb.sign)}</p>
+          <h4>沟通口径</h4><p>${p.identity.tone}</p>
+        </div>
+        <div>
+          <h4>专属配色</h4>
+          <div class="plan-colors">${bb.colors.map((c, i) => `<div class="plan-color"><i style="background:${c.hex}"></i><div><b>${c.name}</b><code>${c.hex}</code><span>${p.identity.colorUse[i] || ''}</span></div></div>`).join('')}</div>
+          <h4>视觉物料</h4>
+          <div class="bb-assets">${bb.assets.map(a => `<span>${a}</span>`).join('')}</div>
+          <h4>与业态品牌馆一致</h4>
+          <p>品牌系统沿用「业态品牌馆 · 雀友补给站」的定义，可自营，也可作为标准品牌开放加盟复制。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="products">
+  <div class="wrap">
+    ${sectionHead('PRODUCT &amp; PRICING · 商品与定价', '80—120 个 SKU，三层赚钱', p.products.lede, true)}
+    <div class="table-wrap" style="margin-top:36px">
+      <table class="data plan-table">
+        <thead><tr><th>品类层</th><th>首批 SKU</th><th>主力价格带</th><th>参考毛利率</th><th>在店里的角色</th></tr></thead>
+        <tbody>${p.products.rows.map(r => `<tr><td><b>${r.tier}</b></td><td>${r.sku}</td><td>${r.price}</td><td>${r.margin}</td><td>${r.role}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <h3 class="plan-sub">组合套餐与凭牌特权</h3>
+    <div class="grid grid-3">
+      ${p.products.combos.map(c => `<div class="plan-combo"><span class="plan-combo-price">${c.price}</span><h4>${c.name}</h4><p>${c.items}</p><small>${c.note}</small></div>`).join('')}
+    </div>
+    <div class="note-box" style="margin-top:24px">${p.products.pricing}</div>
+  </div>
+</section>
+
+<section class="section" id="coop">
+  <div class="wrap">
+    ${sectionHead('PARTNER WITH MAHJONG ROOM · 麻将室合作', '把隔壁麻将室，变成唯一流量入口', p.coop.lede, true)}
+    <div class="grid grid-3" style="margin-top:38px">
+      ${p.coop.modes.map(m => `<div class="plan-coop-card ${m.reco ? 'reco' : ''}">
+        <span class="plan-coop-tag">${m.tag}</span>
+        <div class="plan-coop-share">${m.share}</div>
+        <h3>${m.name}</h3>
+        <p>${m.desc}</p>
+        <div class="fit">${m.fit}</div>
+      </div>`).join('')}
+    </div>
+    <div class="grid grid-2" style="margin-top:26px;gap:24px;align-items:start">
+      <div class="plan-panel">
+        <h3>${ic('shield')}谈判与协议要点</h3>
+        <ul class="check-list">${p.coop.terms.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="plan-panel">
+        <h3>${ic('users')}谈判话术（可直接用）</h3>
+        <blockquote class="quote-box" style="margin-bottom:14px">${p.coop.script}</blockquote>
+        <p style="font-size:13px;color:var(--ink-2)">先给对方零风险试跑的理由，再谈分成；把桌贴数量、分成比例、对账方式与排他范围写进一页纸协议，避免只有口头承诺。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="ops">
+  <div class="wrap">
+    ${sectionHead('NIGHT SHIFT SOP · 夜间运营', '一套按牌局节奏跑的夜间 SOP', p.ops.lede, true)}
+    <div class="plan-shift" style="margin-top:36px">
+      ${p.ops.schedule.map(s => `<div class="plan-shift-item"><div class="plan-shift-time">${s.time}</div><div class="plan-shift-body"><h4>${s.title}</h4><p>${s.desc}</p></div></div>`).join('')}
+    </div>
+    <div class="note-box" style="margin-top:20px">${p.ops.staff}</div>
+    <h3 class="plan-sub">跑通标准：每周盯紧 6 个指标</h3>
+    <div class="plan-kpis">
+      ${p.kpis.map(k => `<div class="plan-kpi"><b>${k.v}</b><span>${k.k}</span><p>${k.desc}</p></div>`).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="finance">
+  <div class="wrap">
+    ${sectionHead('INVESTMENT &amp; RETURN · 投入与测算', '4.8 万启动，基准约 20 个月回本', '按 23㎡ 社区铺、月租 3,000 元、店主值守不计人工测算；先看保守情景能否接受，再决定是否签约。', true)}
+    <h3 class="plan-sub" style="margin-top:38px">启动投入明细（基准方案）</h3>
+    <div class="table-wrap">
+      <table class="data plan-table">
+        <thead><tr><th>项目</th><th>预算（元）</th><th>说明</th></tr></thead>
+        <tbody>${p.finance.invest.map(r => `<tr><td><b>${r.item}</b></td><td>${r.amount}</td><td>${r.note}</td></tr>`).join('')}
+          <tr><td><b>合计</b></td><td><b>${p.finance.investTotal}</b></td><td>其中押金 6,000 元可退；不含转让费</td></tr></tbody>
+      </table>
+    </div>
+    <h3 class="plan-sub">三档情景测算（元 / 月）</h3>
+    <div class="table-wrap">
+      <table class="data plan-table">
+        <thead><tr><th>情景</th><th>日均营业额</th><th>月营业额</th><th>月毛利</th><th>月成本</th><th>月净现金流</th><th>回本期</th></tr></thead>
+        <tbody>${p.finance.scenarios.map(s => `<tr${s.name === '基准' ? ' style="background:rgba(200,71,61,.07)"' : ''}><td><b>${s.name}</b></td><td>${s.daily}</td><td>${s.monthly}</td><td>${s.gross}</td><td>${s.cost}</td><td><b>${s.net}</b></td><td>${s.payback}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-3);margin-top:10px;line-height:1.8">${p.finance.costNote}</p>
+    <div class="grid grid-2" style="margin-top:24px;gap:24px;align-items:start">
+      <div class="plan-panel">
+        <h3>${ic('chart')}测算假设</h3>
+        <ul class="check-list">${p.finance.assumptions.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="plan-panel">
+        <h3>${ic('target')}判断标准</h3>
+        <p style="font-size:14px;color:var(--ink-2);line-height:1.8">${p.finance.verdict}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" id="risk">
+  <div class="wrap">
+    ${sectionHead('COMPLIANCE &amp; RISK · 证照与风险', '先合规，再谈赚钱', '夜间零售最怕的不是没客人，而是证照不全、扰民投诉和压货损耗。开业前逐项打勾，具体要求以当地最新规定为准。', true)}
+    <div class="grid grid-2" style="margin-top:36px;gap:24px;align-items:start">
+      <div class="plan-panel">
+        <h3>${ic('shield')}证照与合规清单</h3>
+        <ul class="check-list">${p.compliance.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="plan-panel">
+        <h3>${ic('target')}风险与对策</h3>
+        <div class="plan-risks">${p.risks.map(r => `<div class="plan-risk"><b>${r.risk}</b><p>${r.action}</p></div>`).join('')}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="roadmap">
+  <div class="wrap">
+    ${sectionHead('90-DAY ROADMAP · 落地计划', '90 天，从签约到首月复盘', '不追求一次完美，先用最小成本把模型跑通，再用数据决定是否复制到第二家麻将室或第二个点位。', true)}
+    <div class="timeline" style="margin-top:36px">
+      ${p.roadmap.map(r => `<div class="tl-item"><h4>${r.phase} · ${r.title}</h4><p>${r.desc}</p></div>`).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="wrap"><div class="cta-band">
+    <div><h2>下一步：先确认铺位和麻将室</h2><p>发来铺位位置、面积、租金和周边麻将室情况，我们先做一次「雀友补给站」可行性评估，再决定自营还是加盟。</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="franchise.html">申请铺位评估 ${ic('rarrow')}</a>
+      <a class="btn btn-ghost" href="business/${b.id}.html">查看业态档案</a>
+    </div>
+  </div></div>
+</section>`;
+  return layout('雀友补给站 · 当前方案', 'plan', body, '');
+}
+
 /* ---------------- 输出 ---------------- */
 // 先跑一遍图片优化流水线，生成多档 WebP；失败不阻断构建（自动退回原 JPEG）
 try {
@@ -657,6 +891,7 @@ function write(rel, content) {
 }
 
 write('index.html', renderIndex());
+write('plan.html', renderPlan());
 write('biz-brands.html', renderBizBrandsRedirect());
 write('franchise.html', renderFranchise());
 write('rotate.html', renderRotate());
@@ -742,4 +977,4 @@ self.addEventListener('fetch', (e) => {
 }
 write('sw.js', renderSW());
 
-console.log('完成：5 个主页面 + ' + businesses.length + ' 个业态子页面');
+console.log('完成：6 个主页面 + ' + businesses.length + ' 个业态子页面');
